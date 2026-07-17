@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Regular_Plan_Must_have_SparkNest</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+RecordType.Name = &quot;Regular Product Enquiry&quot;,
+ISBLANK(TEXT(Heard_About_SparkNest__c))
+)</errorConditionFormula>
+    <errorDisplayField>Heard_About_SparkNest__c</errorDisplayField>
+    <errorMessage>Select Customer heard about SparkNest</errorMessage>
+</ValidationRule>

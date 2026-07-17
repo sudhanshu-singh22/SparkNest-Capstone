@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Care_Plan_then_preferred_plan_mandatory</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+RecordType.Name = &quot;Care Plan Enquiry&quot;,
+ISBLANK(TEXT(Preferred_Plan_Duration__c))
+)</errorConditionFormula>
+    <errorDisplayField>Preferred_Plan_Duration__c</errorDisplayField>
+    <errorMessage>Select Preferred Plan Duration</errorMessage>
+</ValidationRule>
