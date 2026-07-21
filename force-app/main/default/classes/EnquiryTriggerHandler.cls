@@ -1,36 +1,14 @@
-public class EnquiryTriggerHandler implements TriggerHandler {
+public with sharing class EnquiryTriggerHandler {
 
-    public void beforeInsert(List<SObject> newRecords){
-
-        EnquiryService.beforeInsert(
-            (List<Enquiry__c>)newRecords
-        );
+    public static void beforeInsert(List<Enquiry__c> newEnquiries) {
+        EnquiryService.beforeInsert(newEnquiries);
     }
 
-    public void afterInsert(List<SObject> newRecords){
-
-        EnquiryService.afterInsert(
-            (List<Enquiry__c>)newRecords
-        );
+    public static void afterInsert(List<Enquiry__c> newEnquiries) {
+        EnquiryService.createFollowupTask(newEnquiries);
     }
 
-    public void beforeUpdate(
-        List<SObject> newRecords,
-        Map<Id,SObject> oldMap){
-
-        EnquiryService.beforeUpdate(
-
-            (List<Enquiry__c>)newRecords,
-
-            (Map<Id,Enquiry__c>)oldMap
-        );
+    public static void beforeUpdate(List<Enquiry__c> newEnquiries, Map<Id, Enquiry__c> oldMap) {
+        EnquiryService.beforeUpdate(newEnquiries, oldMap);
     }
-
-    public void afterUpdate(
-        List<SObject> newRecords,
-        Map<Id,SObject> oldMap){
-
-        // No logic required
-    }
-
 }

@@ -1,68 +1,56 @@
-public class EnquiryService {
+public with sharing class EnquiryService {
 
-    // Before Insert
-    public static void beforeInsert(List<Enquiry__c> enquiries){
+    public static void beforeInsert(List<Enquiry__c> newEnquiries) {
 
-        for(Enquiry__c enq : enquiries){
+        for (Enquiry__c enquiry : newEnquiries) {
 
-            // Default Status
-            if(String.isBlank(enq.Status__c)){
-                enq.Status__c = 'New';
+            if (String.isBlank(enquiry.Status__c)) {
+                enquiry.Status__c = 'New';
             }
 
-           // Budget Validation
-				if (enq.Customer_Budget__c == null) {
-					enq.Customer_Budget__c.addError(
-        			'Customer Budget is required.'
-    						);
-					} 
-            else if (enq.Customer_Budget__c < 1000) {
-						enq.Customer_Budget__c.addError(
-       					 'Customer budget must be at least ₹1,000'
-   					 );
-					}
+            if (enquiry.Customer_Budget__c == null ||
+                enquiry.Customer_Budget__c < 1000) {
+
+                enquiry.Customer_Budget__c.addError(
+                    'Customer budget must be at least ₹1,000'
+                );
+            }
         }
     }
 
-    // After Insert
-    public static void afterInsert(List<Enquiry__c> enquiries){
+    public static void createFollowupTask(List<Enquiry__c> newEnquiries) {
 
-        List<Task> taskList = new List<Task>();
+        List<Task> tasksToInsert = new List<Task>();
 
-        for(Enquiry__c enq : enquiries){
+        for (Enquiry__c enquiry : newEnquiries) {
 
             Task t = new Task();
-
-            t.Subject = 'Follow up: ' + enq.Name;
-            t.OwnerId = enq.OwnerId;
-            t.ActivityDate = Date.today().addDays(3);
+            t.Subject = 'Follow up: ' + enquiry.Name;   
+            t.WhatId = enquiry.Id;
+            t.OwnerId = enquiry.OwnerId;
+            t.ActivityDate = System.today().addDays(3);
             t.Status = 'Not Started';
-            t.Priority = 'Normal';
-            t.WhatId = enq.Id;
 
-            taskList.add(t);
+            tasksToInsert.add(t);
         }
 
-        if(!taskList.isEmpty()){
-            insert taskList;
+        if (!tasksToInsert.isEmpty()) {
+            insert tasksToInsert;
         }
     }
 
-    // Before Update
-    public static void beforeUpdate(
-        List<Enquiry__c> newList,
-        Map<Id,Enquiry__c> oldMap){
+    public static void beforeUpdate(List<Enquiry__c> newEnquiries,
+                                    Map<Id, Enquiry__c> oldMap) {
 
-        for(Enquiry__c enq : newList){
+        for (Enquiry__c enquiry : newEnquiries) {
 
-            Enquiry__c oldEnq = oldMap.get(enq.Id);
+            Enquiry__c oldEnquiry = oldMap.get(enquiry.Id);
 
-            if(oldEnq.Status__c != 'Closed'
-               && enq.Status__c == 'Closed'){
+            if (oldEnquiry.Status__c != 'Closed' &&
+                enquiry.Status__c == 'Closed') {
 
-                enq.Closed_Date__c = Date.today();
+                enquiry.Closed_Date__c = System.today();
             }
         }
     }
-
 }
